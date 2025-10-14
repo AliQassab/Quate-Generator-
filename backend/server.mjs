@@ -14,9 +14,6 @@ const __dirname = path.dirname(__filename);
 app.use(cors());
 app.use(express.json());
 
-// Serve static frontend assets
-app.use(express.static(path.join(__dirname, "..", "frontend")));
-
 // Quotes data - formatted consistently for better git version control
 // Each quote object is on separate lines for easier diff tracking
 const quotes = [
@@ -70,7 +67,7 @@ app.get("/", (req, res) => {
 app.post("/", (req, res) => {
   const { quote, author } = req.body;
 
-  // Validation
+  // Basic validation (detailed validation handled by frontend)
   if (!quote || !author) {
     return res.status(400).json({
       error: "Both 'quote' and 'author' fields are required",
@@ -83,7 +80,10 @@ app.post("/", (req, res) => {
     });
   }
 
-  if (quote.trim() === "" || author.trim() === "") {
+  const trimmedQuote = quote.trim();
+  const trimmedAuthor = author.trim();
+
+  if (trimmedQuote === "" || trimmedAuthor === "") {
     return res.status(400).json({
       error: "Both 'quote' and 'author' cannot be empty",
     });
@@ -91,8 +91,8 @@ app.post("/", (req, res) => {
 
   // Add the new quote
   const newQuote = {
-    quote: quote.trim(),
-    author: author.trim(),
+    quote: trimmedQuote,
+    author: trimmedAuthor,
   };
 
   quotes.push(newQuote);
@@ -104,6 +104,9 @@ app.post("/", (req, res) => {
     quote: newQuote,
   });
 });
+
+// Serve static frontend assets (after API routes)
+app.use(express.static(path.join(__dirname, "..", "frontend")));
 
 // Start the server
 app.listen(port, () => {
