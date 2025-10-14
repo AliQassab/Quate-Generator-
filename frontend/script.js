@@ -122,6 +122,20 @@ quoteForm.addEventListener("submit", async (e) => {
     return;
   }
 
+  // Use the same validation function for consistency
+  const quoteError = validateField(quoteText, "quote");
+  const authorError = validateField(author, "author");
+
+  if (quoteError) {
+    showErrorMessage(quoteError);
+    return;
+  }
+
+  if (authorError) {
+    showErrorMessage(authorError);
+    return;
+  }
+
   const submitBtn = document.getElementById("submit-quote-btn");
   const originalText = submitBtn.textContent;
   submitBtn.disabled = true;
@@ -136,6 +150,60 @@ quoteForm.addEventListener("submit", async (e) => {
     setTimeout(() => {
       toggleForm();
     }, 2000);
+  }
+});
+
+// Centralized validation function - used by both real-time and submit validation
+function validateField(value, type) {
+  const trimmedValue = value.trim();
+
+  // Empty values are handled by the basic check in form submission
+  if (!trimmedValue) return "";
+
+  if (type === "quote") {
+    const hasLetters = /[a-zA-Z]{3,}/.test(trimmedValue);
+    if (!hasLetters)
+      return "Quote must contain at least 3 letters and meaningful text";
+
+    const specialCharRatio =
+      (trimmedValue.match(/[^a-zA-Z\s]/g) || []).length / trimmedValue.length;
+    if (specialCharRatio > 0.3)
+      return "Quote contains too many special characters. Please use mostly letters and words";
+  }
+
+  if (type === "author") {
+    const authorHasLetters = /[a-zA-Z]{2,}/.test(trimmedValue);
+    if (!authorHasLetters) return "Author name must contain at least 2 letters";
+
+    const specialCharRatio =
+      (trimmedValue.match(/[^a-zA-Z\s]/g) || []).length / trimmedValue.length;
+    if (specialCharRatio > 0.3)
+      return "Author name contains too many special characters. Please use mostly letters";
+  }
+
+  return "";
+}
+
+// Add real-time validation
+document.getElementById("quote-input").addEventListener("input", (e) => {
+  const error = validateField(e.target.value, "quote");
+  if (error) {
+    e.target.style.borderColor = "#dc3545";
+    e.target.title = error;
+  } else {
+    e.target.style.borderColor = "#ddd";
+    e.target.title = "";
+  }
+});
+
+document.getElementById("author-input").addEventListener("input", (e) => {
+  const error = validateField(e.target.value, "author");
+  if (error) {
+    e.target.style.borderColor = "#dc3545";
+    e.target.title = error;
+  } else {
+    e.target.style.borderColor = "#ddd";
+    e.target.title = "";
   }
 });
 
