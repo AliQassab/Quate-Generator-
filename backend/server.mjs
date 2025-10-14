@@ -67,7 +67,7 @@ app.get("/", (req, res) => {
 app.post("/", (req, res) => {
   const { quote, author } = req.body;
 
-  // Basic validation (detailed validation handled by frontend)
+  // Validation (both frontend and backend for security)
   if (!quote || !author) {
     return res.status(400).json({
       error: "Both 'quote' and 'author' fields are required",
@@ -86,6 +86,42 @@ app.post("/", (req, res) => {
   if (trimmedQuote === "" || trimmedAuthor === "") {
     return res.status(400).json({
       error: "Both 'quote' and 'author' cannot be empty",
+    });
+  }
+
+  // Content validation
+  const hasLetters = /[a-zA-Z]{3,}/.test(trimmedQuote);
+  const authorHasLetters = /[a-zA-Z]{2,}/.test(trimmedAuthor);
+
+  if (!hasLetters) {
+    return res.status(400).json({
+      error: "Quote must contain at least 3 letters and meaningful text",
+    });
+  }
+
+  if (!authorHasLetters) {
+    return res.status(400).json({
+      error: "Author name must contain at least 2 letters",
+    });
+  }
+
+  // Special character validation
+  const quoteSpecialCharRatio =
+    (trimmedQuote.match(/[^a-zA-Z\s]/g) || []).length / trimmedQuote.length;
+  const authorSpecialCharRatio =
+    (trimmedAuthor.match(/[^a-zA-Z\s]/g) || []).length / trimmedAuthor.length;
+
+  if (quoteSpecialCharRatio > 0.3) {
+    return res.status(400).json({
+      error:
+        "Quote contains too many special characters. Please use mostly letters and words.",
+    });
+  }
+
+  if (authorSpecialCharRatio > 0.3) {
+    return res.status(400).json({
+      error:
+        "Author name contains too many special characters. Please use mostly letters.",
     });
   }
 
